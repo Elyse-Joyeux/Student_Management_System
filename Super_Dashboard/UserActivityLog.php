@@ -32,8 +32,8 @@ $offset      = ($page - 1) * $limit;
 
 // Fetch logs
 $logsStmt = $conn->prepare(
-    "SELECT action, details, logged_at FROM activity_log
-     WHERE user_id = ? ORDER BY logged_at DESC LIMIT ? OFFSET ?"
+    "SELECT action, details, created_at AS logged_at FROM activity_log
+     WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?"
 );
 $logsStmt->bind_param("iii", $userId, $limit, $offset);
 $logsStmt->execute();

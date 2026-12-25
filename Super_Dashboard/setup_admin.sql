@@ -1,10 +1,4 @@
 
-CREATE DATABASE IF NOT EXISTS userSignUp
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci;
-
-USE userSignUp;
-
 --  users 
 CREATE TABLE IF NOT EXISTS user (
     id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -42,6 +36,18 @@ CREATE TABLE IF NOT EXISTS admin (
     created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--  password reset tokens
+CREATE TABLE IF NOT EXISTS password_resets (
+    id         INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    email      VARCHAR(180) NOT NULL,
+    token      VARCHAR(64)  NOT NULL UNIQUE,
+    expires_at TIMESTAMP    NOT NULL,
+    used       TINYINT(1)   NOT NULL DEFAULT 0,
+    created_at TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_token (token),
+    INDEX idx_email (email)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 --  login_attempts (rate-limiting) 
 CREATE TABLE IF NOT EXISTS login_attempts (
     id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -63,26 +69,3 @@ CREATE TABLE IF NOT EXISTS activity_log (
     INDEX idx_action (action),
     FOREIGN KEY (user_id) REFERENCES user(id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
---  activity_log 
-CREATE TABLE IF NOT EXISTS activity_log (
-    id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id      INT UNSIGNED NOT NULL,
-    action       VARCHAR(200) NOT NULL,
-    logged_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX idx_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- ═══════════════════════════════════════════════════════════════
---  Seed Admin Account
---  1. Generate hash in PHP:
---     php -r "echo password_hash('YourStrongPassword!1', PASSWORD_BCRYPT, ['cost'=>12]);"
---  2. Replace REPLACE_THIS_WITH_BCRYPT_HASH below.
---  3. NEVER commit real credentials to version control.
--- ═══════════════════════════════════════════════════════════════
-INSERT IGNORE INTO admin (username, email, password) VALUES (
-    'Admin',
-    'schoollyse12@gmail.com',
-    'REPLACE_THIS_WITH_BCRYPT_HASH'
-);

@@ -53,42 +53,49 @@ git clone https://github.com/your-username/userspace-admin.git
 cd userspace-admin
 ```
 
-### 2. Setup Database
+### 2. Configure and Set Up Database
 
-Create a MySQL database:
+Copy `.env.example` to `.env`, then set the database values for the computer
+where MySQL is installed:
 
+```text
+SMS_DB_HOST=localhost
+SMS_DB_PORT=3306
+SMS_DB_USER=root
+SMS_DB_PASS=your_database_password
+SMS_DB_NAME=userSignUp
 ```
-userSignUp
+
+Do not commit `.env`.
+
+Run the first-time setup:
+
+```bash
+php setup.php
 ```
 
-Create a `user` table:
+The setup script creates the database and required tables, prompts for the
+initial admin email and password, and stores only bcrypt-hashed credentials.
+For automated environments, set `SMS_ADMIN_EMAIL` and `SMS_ADMIN_PASSWORD`
+before running `php setup.php`.
 
-```sql
-CREATE TABLE user (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    fname VARCHAR(50),
-    lname VARCHAR(50),
-    email VARCHAR(100),
-    username VARCHAR(50),
-    gender VARCHAR(10),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-```
+Remove `SMS_ADMIN_PASSWORD` and `SMS_ADMIN_EMAIL` after setup. The password
+and database password must never be committed.
 
 ---
 
 ### 3. Configure Database Connection
 
-In `admin.php`, update:
+The `.env` file is loaded automatically by `Super_Dashboard/db.php`. You can
+also set these variables in the Apache/PHP environment:
 
-```php
-$serverName = "localhost";
-$dbUser     = "root";
-$dbPass     = "your_password";
-$db_name    = "userSignUp";
+```text
+SMS_DB_HOST=localhost
+SMS_DB_PORT=3306
+SMS_DB_USER=root
+SMS_DB_PASS=your_database_password
+SMS_DB_NAME=userSignUp
 ```
-
----
 
 ### 4. Run the Project
 
@@ -115,7 +122,7 @@ http://localhost/admin.php
 $_SESSION['admin_id']
 ```
 
-* If not logged in, user is redirected to:
+* If not logged in, the user is redirected to:
 
 ```
 login.html
@@ -124,10 +131,14 @@ login.html
 ---
 
 ## ⚠️ Security Notes
-
-* Password is stored in plain text (⚠️ improve this using hashing)
-* No CSRF protection (recommended to add)
-* Use environment variables instead of hardcoding credentials
+* Student passwords are stored with bcrypt.
+* CSRF protection is enabled on login and account forms.
+* Configure database credentials with environment variables:
+  `SMS_DB_HOST`, `SMS_DB_USER`, `SMS_DB_PASS`, and `SMS_DB_NAME`.
+* Never commit database passwords or generated admin passwords/hashes.
+* Generate an admin hash locally with
+  `php generate_hash.php "A-Strong-Unique-Password"` and place only the hash in
+  `Super_Dashboard/setup_admin.sql` or `update_admin.sql`.
 
 ---
 

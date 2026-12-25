@@ -1,13 +1,32 @@
 <?php
 //  Database Configuration
 
-define('DB_HOST', 'localhost');
-define('DB_USER', 'root');
-define('DB_PASS', 'joyeux@2010');
-define('DB_NAME', 'userSignUp');
+function load_project_env(string $path): void {
+    if (!is_file($path) || !is_readable($path)) return;
+
+    foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+
+        [$key, $value] = array_map('trim', explode('=', $line, 2));
+        if ($key === '' || getenv($key) !== false) continue;
+
+        $value = trim($value, " \t\n\r\0\x0B\"'");
+        putenv("$key=$value");
+        $_ENV[$key] = $value;
+    }
+}
+
+load_project_env(dirname(__DIR__) . DIRECTORY_SEPARATOR . '.env');
+
+define('DB_HOST', getenv('SMS_DB_HOST') ?: 'localhost');
+define('DB_PORT', (int)(getenv('SMS_DB_PORT') ?: 3306));
+define('DB_USER', getenv('SMS_DB_USER') ?: 'root');
+define('DB_PASS', getenv('SMS_DB_PASS') ?: '');
+define('DB_NAME', getenv('SMS_DB_NAME') ?: 'userSignUp');
 
 function db_connect(): mysqli {
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
     if ($conn->connect_error) {
         error_log("DB connection failed: " . $conn->connect_error);
         http_response_code(500);

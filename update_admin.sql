@@ -1,3 +1,6 @@
-DELETE FROM admin WHERE id = 1;
-INSERT INTO admin (username, email, password) VALUES ('admin', 'schoollyse12@gmail.com', '$2y$12$P0VvwA1wHDHJuzovMGg0ienHNayKpQAPCOcx9hLJZccjsyanSoM16');
-SELECT * FROM admin;
+-- This file is deprecated. Do not seed credentials with a static SQL file.
+-- Run setup.php once from the project root:
+--
+-- php setup.php
+--
+-- Set SMS_ADMIN_EMAIL and SMS_ADMIN_PASSWORD, or enter the values at the prompts.
